@@ -129,15 +129,17 @@
         // ==========================================
         // CONTROL DE NAVEGACIÓN FLUIDA (DESKTOP & MÓVIL)
         // ==========================================
+        const MOBILE_MEDIA_QUERY = '(max-width: 1024px)';
+        const isMobileViewport = () => window.matchMedia(MOBILE_MEDIA_QUERY).matches;
         const CLOSE_GRACE_MS = 240; // Margen de gracia para movimiento diagonal sin perder hover
-        const allDropdowns = document.querySelectorAll('.dropdown');
+        const allDropdowns = document.querySelectorAll('#menu-container .dropdown');
 
         // Control para Desktop: Hover Intent con tolerancia de movimiento
         allDropdowns.forEach(dropdown => {
             dropdown._closeTimer = null;
 
             dropdown.addEventListener('mouseenter', function() {
-                if (window.innerWidth <= 768) return;
+                if (isMobileViewport()) return;
 
                 // Limpiar timer de cierre de este elemento y de todos sus ancestros
                 let el = this;
@@ -154,7 +156,8 @@
                 if (parentMenu) {
                     Array.from(parentMenu.children).forEach(sibling => {
                         if (sibling !== dropdown && sibling.classList.contains('dropdown')) {
-                            sibling.classList.remove('is-open');
+                            sibling.classList.remove('is-open', 'opens-left');
+                            sibling.querySelectorAll('.dropdown').forEach(sub => sub.classList.remove('is-open', 'opens-left'));
                         }
                     });
                 }
@@ -175,7 +178,7 @@
             });
 
             dropdown.addEventListener('mouseleave', function() {
-                if (window.innerWidth <= 768) return;
+                if (isMobileViewport()) return;
 
                 const self = this;
                 this._closeTimer = setTimeout(function() {
@@ -186,10 +189,11 @@
             });
         });
 
-        // Manejar clics en dropdowns (móvil: acordeón, desktop: bloquear/desbloquear abierto)
-        const dropdownLinks = document.querySelectorAll('.dropdown > a');
+        // Manejar clics en dropdowns (móvil/tablet: acordeón, desktop: bloquear/desbloquear abierto)
+        const dropdownLinks = document.querySelectorAll('#menu-container .dropdown > a');
         dropdownLinks.forEach(dropdownLink => {
             const newLink = dropdownLink.cloneNode(true);
+            newLink.setAttribute('aria-expanded', 'false');
             dropdownLink.parentNode.replaceChild(newLink, dropdownLink);
 
             newLink.addEventListener('click', function(e) {
@@ -201,37 +205,56 @@
                 const dropdown = this.parentElement;
                 if (!dropdown || !dropdown.classList.contains('dropdown')) return;
 
-                if (window.innerWidth <= 768) {
-                    // MÓVIL
+                if (isMobileViewport()) {
+                    // MÓVIL / TABLET: Acordeón multinivel
                     e.stopPropagation();
                     const isMainDropdown = dropdown.parentElement && dropdown.parentElement.classList.contains('nav-menu');
                     const isOpen = dropdown.classList.contains('active');
 
+                    const closeBranch = (branch) => {
+                        branch.classList.remove('active', 'is-open');
+                        const a = branch.querySelector(':scope > a');
+                        if (a) a.setAttribute('aria-expanded', 'false');
+                        branch.querySelectorAll('.dropdown').forEach(sub => {
+                            sub.classList.remove('active', 'is-open');
+                            const subA = sub.querySelector(':scope > a');
+                            if (subA) subA.setAttribute('aria-expanded', 'false');
+                        });
+                    };
+
                     if (isOpen) {
-                        dropdown.classList.remove('active');
-                        dropdown.querySelectorAll('.dropdown').forEach(sub => sub.classList.remove('active'));
+                        closeBranch(dropdown);
                     } else {
                         if (isMainDropdown) {
-                            document.querySelectorAll('.nav-menu > .dropdown').forEach(mainDropdown => {
+                            document.querySelectorAll('#menu-container .nav-menu > .dropdown').forEach(mainDropdown => {
                                 if (mainDropdown !== dropdown) {
-                                    mainDropdown.classList.remove('active');
-                                    mainDropdown.querySelectorAll('.dropdown').forEach(sub => sub.classList.remove('active'));
+                                    closeBranch(mainDropdown);
                                 }
                             });
-                        } else {
+                        } else if (dropdown.parentElement) {
                             Array.from(dropdown.parentElement.children).forEach(sibling => {
                                 if (sibling !== dropdown && sibling.classList.contains('dropdown')) {
-                                    sibling.classList.remove('active');
+                                    closeBranch(sibling);
                                 }
                             });
                         }
                         dropdown.classList.add('active');
+                        this.setAttribute('aria-expanded', 'true');
                     }
                 } else {
                     // DESKTOP: Click para bloquear/desbloquear el menú abierto
                     if (href === '#' || !href) {
                         e.stopPropagation();
-                        dropdown.classList.toggle('is-open');
+                        const willOpen = !dropdown.classList.contains('is-open');
+                        if (dropdown.parentElement) {
+                            Array.from(dropdown.parentElement.children).forEach(sibling => {
+                                if (sibling !== dropdown && sibling.classList.contains('dropdown')) {
+                                    sibling.classList.remove('is-open', 'opens-left');
+                                }
+                            });
+                        }
+                        dropdown.classList.toggle('is-open', willOpen);
+                        this.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
                     }
                 }
             });
@@ -243,8 +266,8 @@
         }
 
         window.dropdownClickOutsideHandler = function(e) {
-            const nav = document.querySelector('.fixed-header nav');
-            const menuToggle = document.querySelector('.menu-toggle');
+            const nav = document.querySelector('#menu-container .fixed-header nav');
+            const menuToggle = document.querySelector('#menu-container .menu-toggle');
 
             if (menuToggle && (menuToggle.contains(e.target) || e.target === menuToggle)) {
                 return;
@@ -255,8 +278,10 @@
                 if (clickedLink && clickedLink.getAttribute('href') !== '#') {
                     // Cerrar tras navegación
                     setTimeout(function() {
-                        document.querySelectorAll('.dropdown').forEach(d => {
-                            d.classList.remove('active', 'is-open');
+                        document.querySelectorAll('#menu-container .dropdown').forEach(d => {
+                            d.classList.remove('active', 'is-open', 'opens-left');
+                            const a = d.querySelector(':scope > a');
+                            if (a) a.setAttribute('aria-expanded', 'false');
                         });
                     }, 150);
                 }
@@ -264,8 +289,10 @@
             }
 
             // Clic fuera: cerrar todo
-            document.querySelectorAll('.dropdown').forEach(d => {
-                d.classList.remove('active', 'is-open');
+            document.querySelectorAll('#menu-container .dropdown').forEach(d => {
+                d.classList.remove('active', 'is-open', 'opens-left');
+                const a = d.querySelector(':scope > a');
+                if (a) a.setAttribute('aria-expanded', 'false');
             });
         };
 
@@ -354,7 +381,7 @@
             const style = document.createElement('style');
             style.id = 'menu-styles-inline';
             style.textContent = `
-                @media (max-width: 768px) {
+                @media (max-width: 1024px) {
                     .menu-toggle { 
                         display: block !important; 
                         order: -1;
@@ -526,8 +553,10 @@
             }
 
             const menuToggle = document.createElement('button');
+            menuToggle.type = 'button';
             menuToggle.className = 'menu-toggle';
-            menuToggle.setAttribute('aria-label', 'Toggle menu');
+            menuToggle.setAttribute('aria-label', 'Abrir menú de navegación');
+            menuToggle.setAttribute('aria-expanded', 'false');
             menuToggle.innerHTML = '☰';
             
             // Insertar al principio del header-content (antes del logo)
@@ -550,12 +579,24 @@
             // Obtener el nav para los eventos
             const nav = headerContent.querySelector('nav');
             if (nav) {
+                const mobileMq = window.matchMedia('(max-width: 1024px)');
+
+                function resetAllDropdowns() {
+                    nav.querySelectorAll('.dropdown').forEach(d => {
+                        d.classList.remove('active', 'is-open', 'opens-left');
+                        const a = d.querySelector(':scope > a');
+                        if (a) a.setAttribute('aria-expanded', 'false');
+                    });
+                }
+
                 // Función para abrir el menú
                 function openMenu() {
                     nav.classList.add('menu-open');
                     overlay.classList.add('active');
                     document.body.classList.add('menu-open');
                     menuToggle.innerHTML = '✕';
+                    menuToggle.setAttribute('aria-label', 'Cerrar menú de navegación');
+                    menuToggle.setAttribute('aria-expanded', 'true');
                 }
                 
                 // Función para cerrar el menú
@@ -564,25 +605,24 @@
                     overlay.classList.remove('active');
                     document.body.classList.remove('menu-open');
                     menuToggle.innerHTML = '☰';
+                    menuToggle.setAttribute('aria-label', 'Abrir menú de navegación');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                    resetAllDropdowns();
                 }
                 
                 // Agregar evento click al botón hamburguesa
                 menuToggle.addEventListener('click', function(e) {
                     e.stopPropagation();
                     e.preventDefault();
-                    // Usar setTimeout para asegurar que el evento se procese antes de cambiar el estado
-                    setTimeout(function() {
-                        if (nav.classList.contains('menu-open')) {
-                            closeMenu();
-                        } else {
-                            openMenu();
-                        }
-                    }, 0);
+                    if (nav.classList.contains('menu-open')) {
+                        closeMenu();
+                    } else {
+                        openMenu();
+                    }
                 });
                 
-                // Cerrar menú al hacer clic en el overlay (pero no en el botón ni en el menú)
+                // Cerrar menú al hacer clic en el overlay
                 overlay.addEventListener('click', function(e) {
-                    // No cerrar si el clic fue en el botón hamburguesa o en el menú
                     const clickedElement = e.target;
                     const isClickOnMenu = nav.contains(clickedElement);
                     const isClickOnButton = menuToggle.contains(clickedElement) || clickedElement === menuToggle;
@@ -592,17 +632,14 @@
                     }
                 });
                 
-                // Prevenir que los clics en el menú se propaguen al overlay
+                // Prevenir que los clics dentro del drawer se propaguen al overlay y cerrar al navegar
                 nav.addEventListener('click', function(e) {
                     e.stopPropagation();
-                });
-                
-                // Cerrar menú al hacer clic en un enlace
-                nav.addEventListener('click', function(e) {
-                    if (window.innerWidth <= 768 && e.target.tagName === 'A' && e.target.getAttribute('href') !== '#') {
+                    const link = e.target.closest('a[href]');
+                    if (mobileMq.matches && link && link.getAttribute('href') !== '#') {
                         setTimeout(() => {
                             closeMenu();
-                        }, 300);
+                        }, 180);
                     }
                 });
                 
@@ -613,12 +650,19 @@
                     }
                 });
                 
-                // Ajustar cuando se redimensiona la ventana
-                window.addEventListener('resize', function() {
-                    if (window.innerWidth > 768 && nav.classList.contains('menu-open')) {
+                // Ajustar limpiamente cuando se cruza el breakpoint responsive
+                const handleViewportChange = function() {
+                    if (!mobileMq.matches && nav.classList.contains('menu-open')) {
                         closeMenu();
+                    } else {
+                        resetAllDropdowns();
                     }
-                });
+                };
+                if (typeof mobileMq.addEventListener === 'function') {
+                    mobileMq.addEventListener('change', handleViewportChange);
+                } else {
+                    window.addEventListener('resize', handleViewportChange);
+                }
             }
         }
 
@@ -647,8 +691,8 @@
                     addHamburgerButton(headerContent);
                 }
                 
-                // Inicializar los dropdowns después de insertar el menú
-                setTimeout(initMenuDropdowns, 100);
+                // Inicializar los dropdowns inmediatamente después de insertar el menú
+                initMenuDropdowns();
                 console.log('✅ Menú cargado correctamente');
             } else {
                 console.error('No se encontró el elemento .fixed-header en menu.html');
