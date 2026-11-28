@@ -57,3 +57,12 @@ Cuando el usuario use el comando `/nuevo RP` o pida incorporar reglamentos parti
 - Ejecutar el script automatizado `.agents/skills/nuevo-rp/scripts/sincronizar_rp_menu.py`.
 - Escaneará automáticamente los PDFs en `Reglamentos particulares/` y agregará cualquier archivo faltante al submenú correspondiente en `menu.html` con `target="_blank"`.
 
+---
+
+## 4. Comando Rápido: `/analizar-marca` (Informes Ejecutivos PDF por Marca)
+
+Cuando el usuario use `/analizar-marca` o pida un análisis/informe en PDF para presentar a una marca comercial especificando **marca**, **categorías** (o todas/automáticas) y **campeonato o modalidad**:
+- Activar el skill `analizar-marca` (`.agents/skills/analizar-marca/SKILL.md`).
+- Ejecutar `.agents/skills/analizar-marca/scripts/generar_analisis_marca.py --marca "<Marca>" --ambito "<Campeonato_o_Modalidad>" --categorias "<Categorias|auto|todas>"`.
+- Mantener siempre la identidad institucional oficial: logo `fedemoto-logo.png` sin deformar, **Comisión de Juzgamiento**, texto blanco sobre cabeceras azul oscuro (`#123E92`), y firma de **Mauricio Sánchez Aguilar · Jefe de Cronometraje — FEDEMOTO** (`cronometraje@fedemoto.org`).
+
