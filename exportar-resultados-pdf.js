@@ -693,6 +693,102 @@
         doc.save(safeFilename + '.pdf');
     };
 
+    // Escapar celda individual para formato CSV estándar
+    function escapeCSVCell(val) {
+        const str = (val === null || val === undefined) ? '' : String(val).replace(/\r?\n|\r/g, ' ').trim();
+        return '"' + str.replace(/"/g, '""') + '"';
+    }
+
+    function toCSVRow(arr) {
+        return arr.map(escapeCSVCell).join(',');
+    }
+
+    // Exportador CSV para Resultados Generales Acumulados (sin imágenes)
+    window.exportarGeneralCSV = function (options) {
+        options = options || {};
+        const selectedIds = options.selectedCategories || [];
+        const includeLigas = options.includeLigas !== false;
+
+        const headerH1 = document.querySelector('.container > header h1')?.textContent.trim() || 'Resultados Generales';
+        const headerP = document.querySelector('.container > header p')?.textContent.trim() || '';
+        const introMsg = document.querySelector('.intro-message p')?.textContent.trim() || '';
+        const todayStr = new Date().toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+        const riderMap = buildRiderMetadataMap(document);
+        const csvLines = [];
+
+        // Encabezado textual del reporte (sin imágenes)
+        csvLines.push(toCSVRow(['FEDERACIÓN COLOMBIANA DE MOTOCICLISMO']));
+        csvLines.push(toCSVRow([headerH1.toUpperCase()]));
+        const subText = (headerP ? headerP + ' — ' : '') + 'Informe Oficial generado el: ' + todayStr;
+        csvLines.push(toCSVRow([subText]));
+        if (introMsg) {
+            csvLines.push(toCSVRow([introMsg]));
+        }
+        csvLines.push('');
+
+        // Resumen de podios por liga
+        if (includeLigas) {
+            const ligaSummaryTable = document.querySelector('.liga-summary table');
+            if (ligaSummaryTable) {
+                const ligaData = extractTableData(ligaSummaryTable);
+                if (ligaData && ligaData.body.length > 0) {
+                    csvLines.push(toCSVRow(['RESUMEN DE LIGAS (PODIOS)']));
+                    if (ligaData.head && ligaData.head[0]) {
+                        csvLines.push(toCSVRow(ligaData.head[0]));
+                    }
+                    ligaData.body.forEach(row => {
+                        csvLines.push(toCSVRow(row));
+                    });
+                    csvLines.push('');
+                }
+            }
+        }
+
+        // Tablas por Categoría
+        let allSections = Array.from(document.querySelectorAll('.categoria-section'));
+        if (selectedIds.length > 0) {
+            allSections = allSections.filter(s => selectedIds.includes(s.getAttribute('data-categoria-id')));
+        }
+
+        allSections.forEach(section => {
+            const catTitle = section.querySelector('.categoria-header h2')?.textContent.trim() || 'Categoría';
+            const catTable = section.querySelector('table');
+            if (catTable) {
+                const rawData = extractTableData(catTable);
+                if (rawData && rawData.body.length > 0) {
+                    const tableData = ensureMotoLigaClub(rawData, riderMap);
+                    csvLines.push(toCSVRow(['CATEGORÍA: ' + catTitle.toUpperCase()]));
+                    if (tableData.head && tableData.head[0]) {
+                        csvLines.push(toCSVRow(tableData.head[0]));
+                    }
+                    tableData.body.forEach(row => {
+                        csvLines.push(toCSVRow(row));
+                    });
+                    csvLines.push('');
+                }
+            }
+        });
+
+        const csvContent = '\uFEFF' + csvLines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const safeFilename = ('Resultados_Generales_' + headerH1 + '_' + headerP)
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-zA-Z0-9_-]+/g, '_')
+            .replace(/^_+|_+$/g, '');
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', safeFilename + '.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
     // ─────────────────────────────────────────────────────────────
     // 3. INICIALIZACIÓN AUTOMÁTICA EN LA PÁGINA
     // ─────────────────────────────────────────────────────────────
@@ -784,7 +880,7 @@
 
     // Configurar interfaz para Resultados Generales
     function setupGeneralUI() {
-        // 1. Agregar botón "Exportar a PDF" si no existe
+        // 1. Agregar o actualizar botón "Exportar"
         let btnPDF = document.getElementById('descargarPDFGeneral');
         if (!btnPDF) {
             const toolbar = document.querySelector('.toolbar');
@@ -798,13 +894,15 @@
                 btnPDF.id = 'descargarPDFGeneral';
                 btnPDF.className = 'btn-pdf';
                 btnPDF.type = 'button';
-                btnPDF.innerHTML = '📄 Exportar a PDF';
+                btnPDF.textContent = 'Exportar';
                 btnPDF.style.cssText = 'padding: 11px 22px; background: #123E92; color: #fff; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit; font-size: 0.95em; transition: all 0.2s;';
                 btnPDF.onmouseenter = () => btnPDF.style.background = '#0f3377';
                 btnPDF.onmouseleave = () => btnPDF.style.background = '#123E92';
 
                 toolbar.appendChild(btnPDF);
             }
+        } else {
+            btnPDF.textContent = 'Exportar';
         }
 
         // 2. Crear modal para Resultados Generales si no existe
@@ -828,9 +926,29 @@
             modal.className = 'modal-overlay';
             modal.innerHTML = `
                 <div class="modal-box" style="background:#fff; border-radius:12px; padding:24px; max-width:680px; width:92%; max-height:85vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
-                    <h3 style="margin-bottom: 8px; color: #123E92; font-size: 1.5em;">Exportar Resultados Generales a PDF</h3>
-                    <p style="margin-bottom: 16px; font-size: 0.95em; color: #4B5563;">Configura las secciones que deseas incluir en el informe PDF:</p>
+                    <h3 style="margin-bottom: 8px; color: #123E92; font-size: 1.5em;">Exportar Resultados Generales</h3>
+                    <p style="margin-bottom: 16px; font-size: 0.95em; color: #4B5563;">Selecciona el formato en que deseas exportar y las secciones a incluir:</p>
                     
+                    <div style="margin-bottom: 16px; padding: 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;">
+                        <div style="font-weight: 700; color: #123E92; margin-bottom: 10px; font-size: 0.95em;">¿En qué formato deseas exportar?</div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+                            <label id="labelFormatPDF" style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: #eff6ff; border: 2px solid #123E92; border-radius: 8px; cursor: pointer; transition: all 0.15s;">
+                                <input type="radio" name="modalGeneralFormat" value="pdf" checked style="margin-top: 3px;">
+                                <div>
+                                    <div style="font-weight: 700; color: #123E92; font-size: 0.95em;">Formato PDF</div>
+                                    <div style="font-size: 0.8em; color: #4B5563;">Documento oficial con diseño e identidad visual</div>
+                                </div>
+                            </label>
+                            <label id="labelFormatCSV" style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: #ffffff; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: all 0.15s;">
+                                <input type="radio" name="modalGeneralFormat" value="csv" style="margin-top: 3px;">
+                                <div>
+                                    <div style="font-weight: 700; color: #123E92; font-size: 0.95em;">Formato CSV</div>
+                                    <div style="font-size: 0.8em; color: #4B5563;">Datos tabulares para Excel (sin imágenes)</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
                     <div style="margin-bottom: 16px; padding: 12px 14px; background: #f0f4fc; border-radius: 8px; border-left: 4px solid #123E92;">
                         <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.95em; color: #1f2937;">
                             <input type="checkbox" id="modalGeneralIncludeLigas" checked>
@@ -856,6 +974,23 @@
             `;
             document.body.appendChild(modal);
 
+            const exportBtn = document.getElementById('modalGeneralExportarBtn');
+            const labelPDF = document.getElementById('labelFormatPDF');
+            const labelCSV = document.getElementById('labelFormatCSV');
+
+            document.querySelectorAll('input[name="modalGeneralFormat"]').forEach(radio => {
+                radio.addEventListener('change', function () {
+                    const isCSV = this.value === 'csv';
+                    exportBtn.textContent = isCSV ? 'Descargar CSV' : 'Descargar PDF';
+                    if (labelPDF && labelCSV) {
+                        labelPDF.style.borderColor = isCSV ? '#e2e8f0' : '#123E92';
+                        labelPDF.style.background = isCSV ? '#ffffff' : '#eff6ff';
+                        labelCSV.style.borderColor = isCSV ? '#123E92' : '#e2e8f0';
+                        labelCSV.style.background = isCSV ? '#eff6ff' : '#ffffff';
+                    }
+                });
+            });
+
             document.getElementById('modalGeneralSelectAll').addEventListener('click', () => {
                 document.querySelectorAll('#modalGeneralCategorias input').forEach(cb => cb.checked = true);
             });
@@ -869,7 +1004,7 @@
                 if (e.target === modal) modal.classList.remove('open');
             });
 
-            document.getElementById('modalGeneralExportarBtn').addEventListener('click', async function () {
+            exportBtn.addEventListener('click', async function () {
                 const selected = [];
                 document.querySelectorAll('#modalGeneralCategorias input[type="checkbox"]').forEach(cb => {
                     if (cb.checked) selected.push(cb.value);
@@ -882,19 +1017,29 @@
                     return;
                 }
 
+                const formatRadio = document.querySelector('input[name="modalGeneralFormat"]:checked');
+                const format = formatRadio ? formatRadio.value : 'pdf';
+
                 const btn = this;
                 const origText = btn.textContent;
-                btn.textContent = '⏳ Generando PDF...';
+                btn.textContent = format === 'csv' ? '⏳ Generando CSV...' : '⏳ Generando PDF...';
                 btn.disabled = true;
 
                 try {
-                    await window.exportarGeneralPDF({
-                        selectedCategories: selected,
-                        includeLigas: includeLigas
-                    });
+                    if (format === 'csv') {
+                        window.exportarGeneralCSV({
+                            selectedCategories: selected,
+                            includeLigas: includeLigas
+                        });
+                    } else {
+                        await window.exportarGeneralPDF({
+                            selectedCategories: selected,
+                            includeLigas: includeLigas
+                        });
+                    }
                 } catch (err) {
-                    console.error('Error generando PDF general:', err);
-                    alert('Ocurrió un error al generar el PDF: ' + err.message);
+                    console.error('Error exportando resultados generales:', err);
+                    alert('Ocurrió un error al exportar: ' + err.message);
                 } finally {
                     btn.textContent = origText;
                     btn.disabled = false;
