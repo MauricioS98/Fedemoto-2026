@@ -16,6 +16,7 @@ OUT = ROOT / "valida_iv_enduro_salento.html"
 PDF_FOLDER = "VUELTA A VUELTA_SALENTO"
 
 ORDER = [
+    ("scratch", "Scratch"),
     ("infantil-enduro-1-carrera", "Infantil Enduro 1"),
     ("infantil-enduro-2-carrera", "Infantil Enduro 2"),
     ("infantil-enduro-3-carrera", "Infantil Enduro 3"),
@@ -165,6 +166,96 @@ def session_row(title, pdf_name):
     )
 
 
+def puntos_scratch_por_posicion(pos_str):
+    try:
+        pos = int(re.search(r"\d+", str(pos_str or "")).group(0))
+    except AttributeError:
+        return "0"
+    tabla = {
+        1: 15, 2: 13, 3: 11, 4: 10, 5: 9, 6: 8, 7: 7, 8: 6, 9: 5, 10: 4, 11: 3, 12: 2,
+    }
+    if pos in tabla:
+        return str(tabla[pos])
+    if 13 <= pos <= 15:
+        return "1"
+    return "0"
+
+
+def read_scratch_raw():
+    path = CSV_DIR / "Scratch - Resultados.csv"
+    if not path.is_file():
+        return []
+    sample = path.read_text(encoding="utf-8-sig")
+    first = sample.splitlines()[0] if sample else ""
+    delim = ";" if first.count(";") > first.count(",") else ","
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f, delimiter=delim))
+
+
+def _scratch_row_nonempty(row):
+    for k in ("Pos.", "Pos", "N°", "Nº", "Nombre"):
+        if (row.get(k) or "").strip():
+            return True
+    return False
+
+
+def tr_scratch(row):
+    pos = (row.get("Pos.") or row.get("Pos") or "").strip()
+    num = (row.get("N°") or row.get("Nº") or row.get("No") or "").strip()
+    nom = (row.get("Nombre") or "").strip()
+    liga = (row.get("LIGA") or row.get("Liga") or "").strip()
+    moto = (row.get("MOTO") or row.get("Moto") or "").strip()
+    clase = (row.get("Clase") or "").strip()
+    vueltas = (row.get("Vueltas") or "").strip()
+    tot = (row.get("Total T°") or "").strip()
+    if not tot:
+        for k in row:
+            if k and "total" in k.lower() and "t" in k.lower():
+                tot = (row.get(k) or "").strip()
+                break
+    t_aj = (row.get("Tiempo ajustado") or "").strip()
+    if not t_aj:
+        for k in row:
+            if k and "tiempo" in k.lower() and "ajust" in k.lower():
+                t_aj = (row.get(k) or "").strip()
+                break
+    pts = (row.get("Puntos") or row.get("PUNTOS") or "").strip()
+    if pts == "":
+        pts = puntos_scratch_por_posicion(pos)
+
+    pc = pos_class(pos) if pos.isdigit() else ""
+    otr = f'<tr class="{pc}" data-numero="{esc(num)}" data-nombre="{esc(nom)}">' if pc else f'<tr data-numero="{esc(num)}" data-nombre="{esc(nom)}">'
+    return (
+        otr
+        + f"<td>{esc(pos)}</td>"
+        + f"<td>{esc(num)}</td>"
+        + f"<td>{esc(nom)}</td>"
+        + f"<td>{esc(liga)}</td>"
+        + f"<td>{esc(moto)}</td>"
+        + f"<td>{esc(clase)}</td>"
+        + f"<td>{esc(vueltas)}</td>"
+        + f"<td>{esc(tot)}</td>"
+        + f"<td>{esc(t_aj)}</td>"
+        + f"<td>{esc(pts)}</td>"
+        + "</tr>"
+    )
+
+
+def table_scratch(rows):
+    thead = "<thead><tr><th>Pos.</th><th>N°</th><th>Nombre</th><th>Liga</th><th>Moto</th><th>Clase</th><th>Vueltas</th><th>Total t°</th><th>Tiempo ajustado</th><th>Puntos</th></tr></thead>"
+    body = "<tbody>" + "".join(tr_scratch(r) for r in rows if _scratch_row_nonempty(r)) + "</tbody>"
+    return f"<table>{thead}{body}</table>"
+
+
+def block_scratch():
+    rows = read_scratch_raw()
+    return (
+        '<div class="final-block"><h3>Resultados</h3><div class="table-wrapper">'
+        + table_scratch(rows)
+        + "</div></div>"
+    )
+
+
 def block_simple_carrera(cat_id):
     rows = read_csv_rows(CSV_FILES[cat_id]) or []
     pdf = PDFS.get(cat_id)
@@ -178,7 +269,10 @@ def block_simple_carrera(cat_id):
 
 
 def section(cat_id, title_h2):
-    body = block_simple_carrera(cat_id)
+    if cat_id == "scratch":
+        body = block_scratch()
+    else:
+        body = block_simple_carrera(cat_id)
     return f"""            <div class="categoria-section" id="{cat_id}" data-categoria-id="{cat_id}">
                 <div class="categoria-header">
                     <h2>{esc(title_h2)}</h2>
