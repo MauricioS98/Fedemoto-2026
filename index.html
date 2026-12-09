@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEDEMOTO - Federación de Motociclismo</title>
+    <link rel="icon" type="image/png" href="fedemoto-logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="fedemoto-theme.css">
+</head>
+<body>
+    <div id="menu-container"></div>
+
+    <div class="container">
+        <div class="hero-section">
+            <h2>Bienvenido a FEDEMOTO</h2>
+            <p>Federación de Motociclismo - Información y Resultados</p>
+        </div>
+
+        <div class="content-section">
+            <h3>Resumen del Año 2025</h3>
+            <p>
+                El año 2025 ha sido un período de gran actividad y crecimiento para la Federación de Motociclismo. 
+                Hemos registrado una participación significativa en diversas modalidades deportivas, incluyendo 
+                <strong>Motocross</strong>, <strong>Velotierra</strong>, <strong>Velocidad</strong>, <strong>Enduro</strong> 
+                y <strong>GP Colombia</strong>, con deportistas de múltiples ligas departamentales compitiendo en 
+                diferentes campeonatos a lo largo del año.
+            </p>
+            <p>
+                Durante este año, se han llevado a cabo numerosas competencias organizadas por semestres, con 
+                múltiples válidas en cada modalidad. Los resultados obtenidos reflejan el compromiso y la dedicación 
+                de todos los participantes, así como el trabajo constante de la federación por promover y 
+                desarrollar el motociclismo en nuestro país. Nuestro sistema de registro permite un seguimiento 
+                detallado de pilotos, categorías, ligas y participaciones en cada competencia.
+            </p>
+
+            <h3>Próximas Publicaciones 2026</h3>
+            <p>
+                Estamos trabajando activamente en la recopilación y organización de la información correspondiente 
+                a las válidas de las distintas modalidades del año 2026. Próximamente se irán publicando de manera 
+                progresiva los resultados y estadísticas de cada una de estas competencias, organizadas por semestres 
+                y modalidades.
+            </p>
+            <p>
+                Esta información estará disponible en las secciones correspondientes del sitio web, permitiendo 
+                a los usuarios acceder a datos detallados sobre cada válida, incluyendo resultados por categoría, 
+                liga departamental, modalidad y otros aspectos relevantes del campeonato. Además, podrás consultar 
+                los reglamentos generales y particulares de cada modalidad para mantenerte informado sobre las 
+                normativas vigentes.
+            </p>
+
+            <div class="info-cards">
+                <div class="info-card">
+                    <h4>Informes</h4>
+                    <p>
+                        Accede al informe completo del año 2025, con estadísticas detalladas, gráficos interactivos 
+                        y análisis de todas las modalidades y competencias realizadas durante el año. Incluye 
+                        información sobre deportistas por ligas, categorías, participaciones y comparaciones 
+                        entre semestres.
+                    </p>
+                </div>
+                <div class="info-card">
+                    <h4>Resultados de válidas</h4>
+                    <p>
+                        Consulta los resultados específicos de cada válida de las distintas modalidades organizadas 
+                        por semestres. Información detallada de cada competencia individual, incluyendo resultados 
+                        por categoría y liga departamental.
+                    </p>
+                </div>
+                <div class="info-card">
+                    <h4>Resultados generales</h4>
+                    <p>
+                        Visualiza los resultados generales y clasificaciones finales de los diferentes campeonatos 
+                        y modalidades. Accede a las estadísticas consolidadas de cada competencia con información 
+                        completa de pilotos, categorías y ligas participantes.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p><span class="developer">Developed by Mauricio Sánchez Aguilar - Fedemoto</span></p>
+            <p>Este proyecto es de uso interno de FEDEMOTO.</p>
+        </footer>
+    </div>
+
+    <script src="load-menu.js"></script>
+    <script>
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        window.addEventListener('beforeunload', function() {
+            window.scrollTo(0, 0);
+        });
+        window.addEventListener('load', function() {
+            window.scrollTo(0, 0);
+            setTimeout(function() {
+                window.scrollTo(0, 0);
+            }, 100);
+        });
+    </script>
+</body>
+</html>
