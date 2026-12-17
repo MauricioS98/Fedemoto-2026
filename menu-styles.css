@@ -1,0 +1,605 @@
+/* Navbar FEDEMOTO — premium, sticky, responsive (desktop + tablet + móvil) */
+
+:root {
+    --fdm-primary: #003893;
+    --fdm-primary-dark: #002b70;
+    --fdm-secondary: #f4c400;
+    --fdm-black: #111111;
+    --fdm-white: #ffffff;
+    --fdm-border: #e5e7eb;
+    --fdm-nav-height: 72px;
+}
+
+#menu-container .fixed-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--fdm-nav-height);
+    background: rgba(17, 17, 17, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--fdm-white);
+    z-index: 10000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+}
+
+#menu-container .header-content {
+    max-width: 1400px;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 28px;
+}
+
+#menu-container .logo-container {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+#menu-container .logo-container a,
+#menu-container .logo-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+}
+
+#menu-container .logo-container img {
+    height: 44px;
+    width: auto;
+    display: block;
+}
+
+#menu-container .brand-legend {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+#menu-container .brand-legend strong {
+    font-family: "Montserrat", sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--fdm-white);
+}
+
+#menu-container .brand-legend span {
+    font-family: "Source Sans 3", sans-serif;
+    font-size: 0.68rem;
+    color: #9ca3af;
+    letter-spacing: 0.02em;
+}
+
+#menu-container .nav-menu {
+    display: flex;
+    gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible !important;
+    white-space: nowrap;
+}
+
+#menu-container .nav-menu li {
+    margin: 0;
+    position: relative;
+}
+
+#menu-container .nav-menu > li > a {
+    display: block;
+    padding: 10px 14px;
+    color: rgba(255, 255, 255, 0.88);
+    text-decoration: none;
+    font-family: "Montserrat", sans-serif;
+    font-weight: 600;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    transform: none !important;
+}
+
+#menu-container .nav-menu > li > a:hover,
+#menu-container .nav-menu > li > a.active {
+    background: rgba(0, 56, 147, 0.45);
+    color: var(--fdm-white);
+}
+
+#menu-container .nav-menu > li > a.active {
+    box-shadow: inset 0 -2px 0 var(--fdm-secondary);
+}
+
+#menu-container .dropdown > a::after {
+    content: " ▾";
+    font-size: 0.75em;
+    opacity: 0.75;
+    margin-left: 4px;
+}
+
+#menu-container .dropdown-menu {
+    display: none;
+    list-style: none;
+    padding: 6px 0;
+    margin: 0;
+    overflow: visible;
+    white-space: normal;
+}
+
+#menu-container .dropdown-menu li {
+    margin: 0;
+    position: relative;
+}
+
+#menu-container .dropdown-menu a {
+    display: block;
+    padding: 10px 18px;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    font-family: "Source Sans 3", sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    white-space: normal;
+    word-break: break-word;
+    transition: background-color 0.2s ease, color 0.2s ease, padding-left 0.2s ease;
+    border-bottom: none;
+}
+
+#menu-container .dropdown-menu a:hover,
+#menu-container .dropdown-menu a.active {
+    background: rgba(0, 56, 147, 0.5);
+    color: var(--fdm-white);
+}
+
+#menu-container .nav-menu > .dropdown.current-parent > a,
+#menu-container .nav-menu > .dropdown.is-open > a {
+    background: rgba(0, 56, 147, 0.45);
+    color: var(--fdm-white);
+    box-shadow: inset 0 -2px 0 var(--fdm-secondary);
+}
+
+#menu-container .menu-toggle {
+    display: none;
+    position: relative;
+    z-index: 10006;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 8px;
+    color: var(--fdm-white);
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+#menu-container .menu-toggle:hover,
+#menu-container .menu-toggle:focus-visible {
+    background: rgba(0, 56, 147, 0.55);
+    border-color: var(--fdm-secondary);
+    outline: none;
+}
+
+.menu-overlay {
+    display: none;
+}
+
+@keyframes navFadeIn {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   DESKTOP (>= 1025px): Hover intent, flyouts y puentes seguros
+   ============================================================ */
+@media (min-width: 1025px) {
+    #menu-container .nav-menu > .dropdown::before {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        height: 12px;
+        background: transparent;
+        z-index: 10001;
+    }
+
+    /* Puente invisible lateral únicamente en los bordes del ítem sin tapar el texto */
+    #menu-container .dropdown-menu .dropdown::before {
+        content: "";
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        left: -14px;
+        right: -14px;
+        background: transparent;
+        z-index: 1;
+        pointer-events: auto;
+    }
+
+    #menu-container .dropdown-menu .dropdown > a {
+        position: relative;
+        z-index: 2;
+        padding-right: 32px;
+    }
+
+    #menu-container .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background: rgba(26, 29, 36, 0.97);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        min-width: 220px;
+        width: 245px;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 10002;
+    }
+
+    #menu-container .dropdown-menu .dropdown {
+        position: relative;
+    }
+
+    #menu-container .dropdown-menu .dropdown > a::after {
+        content: " ▸";
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.8em;
+        opacity: 0.65;
+        margin-left: 0;
+    }
+
+    /* Submenús normales (abren a la derecha) */
+    #menu-container .dropdown-menu .dropdown .dropdown-menu {
+        display: none !important;
+        position: absolute;
+        left: 100%;
+        top: -6px;
+        margin: 0;
+        z-index: 10003;
+        min-width: 215px;
+        width: 255px;
+    }
+
+    /* Submenús que abren hacia la izquierda (dinámico o columnas 3, 4, 5) */
+    #menu-container .dropdown-menu .dropdown.opens-left > .dropdown-menu,
+    #menu-container .nav-menu > .dropdown:nth-child(3) .dropdown-menu .dropdown .dropdown-menu,
+    #menu-container .nav-menu > .dropdown:nth-child(4) .dropdown-menu .dropdown .dropdown-menu,
+    #menu-container .nav-menu > .dropdown:nth-child(5) .dropdown-menu .dropdown .dropdown-menu {
+        left: auto !important;
+        right: 100% !important;
+        margin: 0 !important;
+    }
+
+    /* Flecha izquierda para submenús hacia la izquierda */
+    #menu-container .dropdown-menu .dropdown.opens-left > a::after,
+    #menu-container .nav-menu > .dropdown:nth-child(3) .dropdown-menu .dropdown > a::after,
+    #menu-container .nav-menu > .dropdown:nth-child(4) .dropdown-menu .dropdown > a::after,
+    #menu-container .nav-menu > .dropdown:nth-child(5) .dropdown-menu .dropdown > a::after {
+        content: " ◂";
+        left: 12px;
+        right: auto;
+    }
+
+    #menu-container .dropdown-menu .dropdown.opens-left > a,
+    #menu-container .nav-menu > .dropdown:nth-child(3) .dropdown-menu .dropdown > a,
+    #menu-container .nav-menu > .dropdown:nth-child(4) .dropdown-menu .dropdown > a,
+    #menu-container .nav-menu > .dropdown:nth-child(5) .dropdown-menu .dropdown > a {
+        padding-left: 30px;
+        padding-right: 18px;
+    }
+
+    /* Mostrar submenú con hover o clase .is-open */
+    #menu-container .dropdown-menu .dropdown:hover > .dropdown-menu,
+    #menu-container .dropdown-menu .dropdown.is-open > .dropdown-menu {
+        display: block !important;
+    }
+
+    #menu-container .nav-menu > .dropdown:hover > .dropdown-menu,
+    #menu-container .nav-menu > .dropdown.is-open > .dropdown-menu {
+        display: block !important;
+        animation: navFadeIn 0.15s ease;
+    }
+
+    #menu-container .dropdown-menu .dropdown:hover > a,
+    #menu-container .dropdown-menu .dropdown.is-open > a {
+        background: rgba(0, 56, 147, 0.55);
+        color: var(--fdm-white);
+    }
+
+    #menu-container .dropdown-menu a:hover,
+    #menu-container .dropdown-menu a.active {
+        padding-left: 22px;
+    }
+}
+
+/* Ajuste compacto para pantallas de escritorio medianas (1025px - 1260px) */
+@media (min-width: 1025px) and (max-width: 1260px) {
+    #menu-container .header-content {
+        padding: 0 18px;
+        gap: 10px;
+    }
+
+    #menu-container .brand-legend span {
+        display: none;
+    }
+
+    #menu-container .nav-menu > li > a {
+        padding: 9px 10px;
+        font-size: 0.7rem;
+        letter-spacing: 0.03em;
+    }
+}
+
+/* ============================================================
+   TABLET & MÓVIL (<= 1024px): Drawer lateral + Acordeón multinivel
+   ============================================================ */
+@media (max-width: 1024px) {
+    :root {
+        --fdm-nav-height: 64px;
+    }
+
+    /* Sin backdrop-filter en .fixed-header para no crear containing block sobre el drawer fijo */
+    #menu-container .fixed-header {
+        height: var(--fdm-nav-height);
+        background: rgba(17, 17, 17, 0.97) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    #menu-container .header-content {
+        padding: 0 14px !important;
+        justify-content: flex-start !important;
+        gap: 12px !important;
+    }
+
+    #menu-container .menu-toggle {
+        display: inline-flex !important;
+        margin: 0 !important;
+    }
+
+    #menu-container .logo-container {
+        display: flex !important;
+        align-items: center;
+        min-width: 0;
+    }
+
+    #menu-container .logo-container img {
+        height: 36px !important;
+        width: auto !important;
+    }
+
+    #menu-container .brand-legend strong {
+        font-size: 0.88rem;
+        letter-spacing: 0.08em;
+    }
+
+    #menu-container .brand-legend span {
+        font-size: 0.65rem;
+    }
+
+    /* Desactivar cualquier puente ::before en móvil para que no bloquee clics */
+    #menu-container .dropdown::before,
+    #menu-container .nav-menu > .dropdown::before,
+    #menu-container .dropdown-menu .dropdown::before {
+        content: none !important;
+        display: none !important;
+        pointer-events: none !important;
+    }
+
+    .menu-overlay {
+        display: block;
+        position: fixed;
+        top: var(--fdm-nav-height);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.58);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+        pointer-events: none;
+    }
+
+    .menu-overlay.active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    /* Drawer lateral debajo del header fijo, con scroll independiente */
+    #menu-container .fixed-header nav {
+        position: fixed !important;
+        top: var(--fdm-nav-height) !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: min(320px, 86vw) !important;
+        height: calc(100vh - var(--fdm-nav-height)) !important;
+        height: calc(100dvh - var(--fdm-nav-height)) !important;
+        background: #14171f !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 8px 0 28px rgba(0, 0, 0, 0.45);
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s ease;
+        z-index: 10002 !important;
+        padding: 8px 0 36px !important;
+    }
+
+    #menu-container .fixed-header nav.menu-open {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    #menu-container .nav-menu {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        white-space: normal !important;
+        overflow: visible !important;
+    }
+
+    #menu-container .nav-menu > li {
+        width: 100%;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #menu-container .nav-menu > li > a {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 14px 18px !important;
+        border-radius: 0 !important;
+        font-size: 0.84rem !important;
+        letter-spacing: 0.04em;
+        color: #ffffff !important;
+        text-align: left;
+    }
+
+    #menu-container .nav-menu > li.active > a {
+        background: rgba(0, 56, 147, 0.48) !important;
+        box-shadow: inset 3px 0 0 var(--fdm-secondary);
+    }
+
+    /* Reset completo de submenús en móvil: anula :hover e inline styles heredados */
+    #menu-container .dropdown-menu,
+    #menu-container .dropdown:hover > .dropdown-menu {
+        display: none !important;
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        animation: none !important;
+    }
+
+    /* Abrir únicamente el acordeón con clase .active en cualquier nivel */
+    #menu-container .nav-menu .dropdown.active > .dropdown-menu,
+    #menu-container .nav-menu .dropdown.active:hover > .dropdown-menu {
+        display: block !important;
+    }
+
+    /* Niveles visuales progresivos del acordeón */
+    #menu-container .nav-menu > li > .dropdown-menu {
+        background: rgba(255, 255, 255, 0.04) !important;
+    }
+
+    #menu-container .nav-menu > li > .dropdown-menu > li > a {
+        padding: 12px 18px 12px 26px !important;
+        font-size: 0.9rem !important;
+        color: rgba(255, 255, 255, 0.92) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    #menu-container .nav-menu > li > .dropdown-menu .dropdown-menu {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border-left: 2px solid rgba(244, 196, 0, 0.35) !important;
+    }
+
+    #menu-container .nav-menu > li > .dropdown-menu .dropdown-menu > li > a {
+        padding: 11px 18px 11px 36px !important;
+        font-size: 0.87rem !important;
+        color: rgba(255, 255, 255, 0.86) !important;
+    }
+
+    #menu-container .nav-menu > li > .dropdown-menu .dropdown-menu .dropdown-menu {
+        background: rgba(0, 56, 147, 0.14) !important;
+        border-left: 2px solid rgba(244, 196, 0, 0.65) !important;
+    }
+
+    #menu-container .nav-menu > li > .dropdown-menu .dropdown-menu .dropdown-menu > li > a {
+        padding: 10px 18px 10px 46px !important;
+        font-size: 0.85rem !important;
+        color: rgba(255, 255, 255, 0.9) !important;
+    }
+
+    #menu-container .dropdown-menu .dropdown > a {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    #menu-container .dropdown-menu .dropdown.active > a {
+        background: rgba(0, 56, 147, 0.38) !important;
+        color: #ffffff !important;
+    }
+
+    #menu-container .dropdown-menu a:hover,
+    #menu-container .dropdown-menu a.active {
+        background: rgba(0, 56, 147, 0.48) !important;
+        color: #ffffff !important;
+    }
+
+    /* Indicador desplegable unificado */
+    #menu-container .nav-menu .dropdown > a::after {
+        content: "▾" !important;
+        position: static !important;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        float: none !important;
+        margin-left: auto !important;
+        font-size: 0.85rem !important;
+        opacity: 0.8;
+        flex-shrink: 0;
+        transform: rotate(0deg) !important;
+        transition: transform 0.2s ease;
+    }
+
+    #menu-container .nav-menu .dropdown.active > a::after {
+        transform: rotate(180deg) !important;
+        color: var(--fdm-secondary);
+        opacity: 1;
+    }
+
+    body.menu-open {
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 420px) {
+    #menu-container .brand-legend span {
+        display: none;
+    }
+}

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscritos en tiempo real | FEDEMOTO</title>
+    <link rel="icon" type="image/png" href="fedemoto-logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="fedemoto-theme.css">
+    
+</head>
+<body>
+    <div id="menu-container"></div>
+    <div class="container">
+        <header>
+            <h1>Inscritos en tiempo real</h1>
+            <p id="eventSubtitle">Cargando información del evento…</p>
+        </header>
+        <div class="toolbar">
+            <p class="status-text" id="statusText">Esperando primera carga…</p>
+        </div>
+        <div class="content-section">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Licencia</th>
+                            <th>Piloto</th>
+                            <th>Liga</th>
+                            <th>Categoría</th>
+                            <th>Motocicleta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="participantsBody">
+                        <tr>
+                            <td class="empty" colspan="6">Sin datos aún.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <footer>
+            <p><span class="developer">Developed by Mauricio Sánchez Aguilar - Fedemoto</span></p>
+            <p>Este proyecto es de uso interno de FEDEMOTO.</p>
+        </footer>
+    </div>
+
+    <script src="load-menu.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            /**
+             * Cambia esta URL cuando cambie el evento o el token de consulta pública.
+             * Ejemplo: http://localhost:3000/api/public/events/EVENT…/participants/TOKEN…
+             */
+            var PARTICIPANTS_API_URL = 'https://sistema-administrativo-deportivo-fe.vercel.app/api/public/events/EVENT1777582868353/participants/3af004417015f278e107979929faf8968a35b3f0ac0e31f83851ced16375cb5b';
+
+            var REFRESH_MS = 5000;
+
+            var participantsBody = document.getElementById('participantsBody');
+            var eventSubtitle = document.getElementById('eventSubtitle');
+            var statusText = document.getElementById('statusText');
+
+            function escapeHtml(value) {
+                if (value == null) return '';
+                return String(value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function setStatus(message) {
+                statusText.textContent = message;
+            }
+
+            function renderParticipants(participants) {
+                if (!Array.isArray(participants) || participants.length === 0) {
+                    participantsBody.innerHTML =
+                        '<tr><td class="empty" colspan="6">No hay inscritos registrados.</td></tr>';
+                    return;
+                }
+
+                var rows = [];
+                var rowIndex = 1;
+
+                participants.forEach(function (participant) {
+                    var categories = Array.isArray(participant.categories) && participant.categories.length
+                        ? participant.categories
+                        : [{ category: '-', motorcycle: '-' }];
+
+                    var totalCategories = categories.length;
+
+                    categories.forEach(function (cat, catIndex) {
+                        if (catIndex === 0) {
+                            rows.push(
+                                '<tr>' +
+                                    '<td rowspan="' + totalCategories + '">' + rowIndex++ + '</td>' +
+                                    '<td rowspan="' + totalCategories + '">' + escapeHtml(participant.license_number || '-') + '</td>' +
+                                    '<td rowspan="' + totalCategories + '">' + escapeHtml(participant.pilot_name || '-') + '</td>' +
+                                    '<td rowspan="' + totalCategories + '">' + escapeHtml(participant.league || '-') + '</td>' +
+                                    '<td>' + escapeHtml(cat.category || '-') + '</td>' +
+                                    '<td>' + escapeHtml(cat.motorcycle || '-') + '</td>' +
+                                '</tr>'
+                            );
+                        } else {
+                            rows.push(
+                                '<tr>' +
+                                    '<td>' + escapeHtml(cat.category || '-') + '</td>' +
+                                    '<td>' + escapeHtml(cat.motorcycle || '-') + '</td>' +
+                                '</tr>'
+                            );
+                        }
+                    });
+                });
+
+                participantsBody.innerHTML = rows.join('');
+            }
+
+            function fetchParticipants() {
+                setStatus('Consultando API…');
+
+                fetch(PARTICIPANTS_API_URL, { cache: 'no-store' })
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('HTTP ' + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(function (data) {
+                        var champ = data.championship_name || 'Campeonato';
+                        var evName = data.event_name || 'Evento';
+                        var evId = data.event_id || '-';
+                        eventSubtitle.textContent = champ + ' · ' + evName + ' (ID: ' + evId + ')';
+                        renderParticipants(data.participants || []);
+                        setStatus('Última actualización: ' + new Date().toLocaleTimeString());
+                    })
+                    .catch(function (error) {
+                        var hint = '';
+                        if (window.location.protocol === 'file:') {
+                            hint = ' Si abriste el archivo con file://, usa un servidor local y revisa CORS en el backend.';
+                        }
+                        setStatus('Error al consultar API: ' + error.message + '.' + hint);
+                    });
+            }
+
+            fetchParticipants();
+            setInterval(fetchParticipants, REFRESH_MS);
+        })();
+    </script>
+</body>
+</html>

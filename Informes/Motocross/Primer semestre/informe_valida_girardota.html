@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe I Válida MX - Girardota, Antioquia | FEDEMOTO</title>
+    <link rel="icon" type="image/png" href="../../../fedemoto-logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../../fedemoto-theme.css">
+    
+</head>
+<body>
+    <div id="menu-container"></div>
+    <div class="container">
+        <header>
+            <h1>Informe I Válida Nacional de Motocross</h1>
+            <p>Girardota, Antioquia — Estadísticas de la válida</p>
+        </header>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="intro-message">
+            <p>A continuación se presentan las estadísticas generadas a partir de los datos recolectados en la <strong>I Válida Nacional de Motocross</strong>, realizada en Girardota, Antioquia, los días <strong>31 de enero y 1.º de febrero</strong>. La información fue consignada por los pilotos en el momento del registro.</p>
+            <p>Les recordamos la importancia de mantener los datos actualizados. Si en algún momento desean modificar su información, comuníquense con su liga para realizar el respectivo trámite.</p>
+        </div>
+        <div class="section suggested">
+            <h2>Destacados</h2>
+            <div class="data-grid" id="destacados"></div>
+        </div>
+        <div class="section">
+            <h2>Pilotos únicos por liga</h2>
+            <div class="chart-columns" id="porLiga"></div>
+        </div>
+        <div class="section">
+            <h2>Participaciones por categoría</h2>
+            <div class="chart-columns" id="porCategoria"></div>
+        </div>
+        <div class="section">
+            <h2>Inscripciones por marca</h2>
+            <div class="chart-columns" id="porMarca"></div>
+        </div>
+        <div class="section">
+            <h2>Pilotos únicos por club</h2>
+            <div class="chart-columns" id="porClub"></div>
+        </div>
+        <div class="footer-informe">
+            <p><span class="developer">Developed by Mauricio Sánchez Aguilar - Fedemoto</span></p>
+            <p>Este proyecto es de uso interno de FEDEMOTO.</p>
+        </div>
+    </div>
+    <script src="../../../load-menu.js"></script>
+    <script>
+        (function() {
+            var datos = {"participaciones_totales": 109, "pilotos_unicos": 91, "pilotos_por_liga": {"Antioquia": 35, "Bogotá D.C.": 16, "Caldas": 11, "Cauca": 2, "Cesar": 1, "Cundinamarca": 2, "Meta": 2, "Nariño": 6, "Putumayo": 3, "Quindío": 1, "Risaralda": 5, "Santander": 1, "Tolima": 1, "Valle del Cauca": 5}, "pilotos_por_club": {"Carasucias": 3, "Club Antioquia 2 Ruedas Racer": 11, "Club Bufalo Xtrem Park": 4, "Club Corona Club Xtreme Park": 1, "Club De Motociclismo Jp36": 6, "Club Deportivo Los Cafeteros": 1, "Club Extreme Racing": 2, "Club Grillos Racing": 9, "Club Iguana Racing Girardot": 2, "Club Josmarc Motos Racing": 1, "Club Los Guepardos": 5, "Club Moteros La Union Riders": 1, "Club Moto Full Racing Team": 1, "Club Motocross Yarumal": 11, "Club Ruteros Del Quindio": 1, "Club Valle": 1, "Club Villamaria Racing Club": 5, "Gr 522 Racing": 1, "Racing Pilots Academy": 3, "Stunt Five": 3, "Team Potenza": 1, "Team Racing Mocoa": 1, "Todo Terreno Track": 6, "Villavicencio Racing Club": 2, "Virus Racing": 1, "Xspeed Racing": 7}, "inscripciones_por_marca": {"Cobra": 3, "GasGas": 6, "Honda": 10, "Husqvarna": 6, "KTM": 18, "Kawasaki": 1, "LGP Mobility": 1, "Yamaha": 47}, "participaciones_por_categoria": {"125cc": 23, "50cc": 10, "65cc": 9, "85cc Junior": 7, "85cc MINI": 11, "femenina a": 5, "femenina b": 2, "INICIO": 13, "MX MASTER": 7, "MX PREEXPERTOS": 9, "MX PRO": 7, "MX2": 6}, "pilotos_por_categoria_unicos": {"125cc": 23, "50cc": 10, "65cc": 9, "85cc Junior": 7, "85cc MINI": 11, "femenina a": 5, "femenina b": 2, "INICIO": 13, "MX MASTER": 7, "MX PREEXPERTOS": 9, "MX PRO": 7, "MX2": 6}};
+            var stats = [
+                { num: datos.participaciones_totales, label: 'Participaciones totales' },
+                { num: datos.pilotos_unicos, label: 'Pilotos participantes' },
+                { num: Object.keys(datos.pilotos_por_liga).length, label: 'Ligas' },
+                { num: Object.keys(datos.pilotos_por_club).length, label: 'Clubes' },
+                { num: Object.keys(datos.inscripciones_por_marca).length, label: 'Marcas' }
+            ];
+            var grid = document.getElementById('statsGrid');
+            stats.forEach(function(s) {
+                var card = document.createElement('div');
+                card.className = 'stat-card';
+                card.innerHTML = '<div class="number">' + s.num + '</div><div class="label">' + s.label + '</div>';
+                grid.appendChild(card);
+            });
+            function escapeHtml(t) { return (t+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+            function fillChart(id, obj) {
+                var el = document.getElementById(id);
+                var entries = Object.keys(obj).map(function(k) { return [k, obj[k]]; }).sort(function(a, b) { return b[1] - a[1]; });
+                var maxVal = entries.length ? Math.max.apply(null, entries.map(function(e) { return e[1]; })) : 1;
+                entries.forEach(function(e) {
+                    var row = document.createElement('div');
+                    row.className = 'chart-row';
+                    var pct = maxVal > 0 ? (e[1] / maxVal * 100) : 0;
+                    row.innerHTML = '<span class="label" title="' + escapeHtml(e[0]) + '">' + escapeHtml(e[0]) + '</span><div class="bar-wrap"><div class="bar" style="width:' + pct + '%"></div></div><span class="value">' + e[1] + '</span>';
+                    el.appendChild(row);
+                });
+            }
+            var cat = datos.participaciones_por_categoria;
+            function keysWithMax(obj) {
+                var keys = Object.keys(obj);
+                if (!keys.length) return [];
+                var maxVal = Math.max.apply(null, keys.map(function(k) { return obj[k]; }));
+                return keys.filter(function(k) { return obj[k] === maxVal; });
+            }
+            var catMaxList = keysWithMax(cat);
+            var liga = datos.pilotos_por_liga;
+            var ligaMaxList = keysWithMax(liga);
+            var marca = datos.inscripciones_por_marca;
+            var marcaMaxList = keysWithMax(marca);
+            var club = datos.pilotos_por_club;
+            var clubMaxList = keysWithMax(club);
+            var destacados = [
+                'Categoría más concurrida: ' + catMaxList.join(', ') + ' (' + (cat[catMaxList[0]] || 0) + ' participantes)',
+                'Liga con más pilotos: ' + ligaMaxList.join(', ') + ' (' + (liga[ligaMaxList[0]] || 0) + ' pilotos únicos)',
+                'Marca líder: ' + marcaMaxList.join(', ') + ' (' + (marca[marcaMaxList[0]] || 0) + ' inscripciones)',
+                'Club con más pilotos: ' + clubMaxList.join(', ') + ' (' + (club[clubMaxList[0]] || 0) + ' pilotos)',
+                'Promedio participantes por categoría: ' + (datos.participaciones_totales / Object.keys(cat).length).toFixed(1)
+            ];
+            var destEl = document.getElementById('destacados');
+            destacados.forEach(function(t) {
+                var item = document.createElement('div');
+                item.className = 'data-item';
+                item.innerHTML = '<span class="name">' + escapeHtml(t) + '</span>';
+                destEl.appendChild(item);
+            });
+            fillChart('porLiga', datos.pilotos_por_liga);
+            fillChart('porCategoria', datos.participaciones_por_categoria);
+            fillChart('porMarca', datos.inscripciones_por_marca);
+            fillChart('porClub', datos.pilotos_por_club);
+        })();
+    </script>
+</body>
+</html>
